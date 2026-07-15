@@ -1,0 +1,77 @@
+version: "3.9"
+
+services:
+
+  frontend:
+
+    build:
+      context: ./frontend
+
+    container_name: frontend
+
+    restart: unless-stopped
+
+    expose:
+      - "80"
+
+    networks:
+      - prototype-network
+
+  user-service:
+
+    build:
+      context: ./user-service
+
+    container_name: user-service
+
+    restart: unless-stopped
+
+    expose:
+      - "8000"
+
+    networks:
+      - prototype-network
+
+  product-service:
+
+    build:
+      context: ./product-service
+
+    container_name: product-service
+
+    restart: unless-stopped
+
+    expose:
+      - "8000"
+
+    networks:
+      - prototype-network
+
+  nginx:
+
+    image: nginx:alpine
+
+    container_name: nginx
+
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+
+    depends_on:
+      - frontend
+      - user-service
+      - product-service
+
+    networks:
+      - prototype-network
+
+networks:
+
+  prototype-network:
+
+    driver: bridge
